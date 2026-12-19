@@ -148,7 +148,7 @@ SDK 负责初始化、会话、协议版本协商、GET / POST / DELETE 和流�
 
 游戏退出时会关闭服务或连接，并取消尚未执行的游戏请求；已经开始执行的操作不会被中断或回滚。
 
-可选用 [LLM Playing Agent](https://github.com/TASA-Ed/aoh2de-llm-playing-agent)；使用 WS 模式时，调用方需支持本文的消息协议；MCP 模式可使用任意支持 Streamable HTTP 的标准 MCP 客户端。
+~~可选用 [LLM Playing Agent](https://github.com/TASA-Ed/aoh2de-llm-playing-agent)~~ **已弃用**，使用 MCP 服务器。
 
 ## 构建
 
