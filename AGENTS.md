@@ -9,7 +9,6 @@
 - 游戏启动后按配置启动一种传输模式，供 LLM Agent、脚本或其他工具调用；HTTP / WS / MCP 服务端使用 Javalin，WS 客户端使用 `java.net.http.WebSocket`。
 - 提供国家、地区、军队、外交、建筑和回合等事件查询与操作。
 - 四种模式复用相同的业务处理；HTTP / WS 使用路由，MCP 使用 Handler 提供的独立工具元数据。所有游戏读写都切换到游戏主线程执行，避免直接从网络线程访问游戏状态。
-- 配置读取及 JSON 编解码使用 Jackson 3；业务处理器使用原生 `ObjectNode` / `ArrayNode`。MCP 使用[官方 Java SDK](https://github.com/modelcontextprotocol/java-sdk/tree/v2.0.1) `io.modelcontextprotocol.sdk:mcp:2.0.1`（Jackson 3），通过 Javalin 7.2.3 / Jetty Jakarta Servlet 挂载官方 Streamable HTTP transport，不自定义 JSON-RPC 协议。
 
 ## 项目结构
 
