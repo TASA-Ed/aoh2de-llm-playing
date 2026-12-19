@@ -16,7 +16,7 @@ info:
     WebSocket 支持分片文本消息，超大消息以 1009 关闭，二进制消息以 1003 关闭（服务端超大二进制消息优先使用 1009）。
     mcp-server 使用官方 Java SDK io.modelcontextprotocol.sdk:mcp:2.0.1（Jackson 3）与 Javalin 7.2.3，提供标准 MCP Streamable HTTP。
     MCP 端点由 host / port / mcpPath 指定，默认 http://127.0.0.1:8080/mcp；不提供 /v1 HTTP 路由，也不使用 WebSocket 消息信封。
-    MCP 客户端通过 initialize / notifications/initialized 建立会话，通过 tools/list 发现工具名称和 inputSchema，再用 tools/call 的 name / arguments 调用。
+    MCP 客户端通过 initialize / notifications/initialized 建立会话，通过 tools/list 发现工具名称、inputSchema 和 outputSchema，再用 tools/call 的 name / arguments 调用。
     mcpToolKinds 默认 [read-only, write]，可筛选工具；空数组或未知类别拒绝启动。被筛除的工具既不列出也不能调用。
     MCP 游戏工具结果 structuredContent 保留本文的业务响应对象，content 同时包含 JSON 文本；失败设置 isError，_meta.httpStatus 保留业务状态码。
     游戏尚未可操作时，MCP 初始化和工具发现仍可用，游戏调用返回结构化 GAME_NOT_READY（isError 为 true，_meta.httpStatus 为 503）。
@@ -320,6 +320,7 @@ paths:
       responses:
         '200': {$ref: '#/components/responses/NeighborListSuccess'}
         '400': {$ref: '#/components/responses/BadRequest'}
+        '409': {$ref: '#/components/responses/Conflict'}
         '413': {$ref: '#/components/responses/PayloadTooLarge'}
         '503': {$ref: '#/components/responses/GameNotReady'}
   /v1/province/get_information:
@@ -605,7 +606,7 @@ components:
           required: [provinceId, buildingType, civilizationId, currentLevel, targetLevel, constructionTurns, goldCost, movementCost, remainingGold, remainingMovementPoints]
           properties:
             provinceId: {$ref: '#/components/schemas/ProvinceId'}
-            buildingType: {type: string}
+            buildingType: {type: string, enum: [farm, port, fort, tower, library, armoury, workshop, market, supply]}
             civilizationId: {$ref: '#/components/schemas/CivilizationId'}
             currentLevel: {type: integer}
             targetLevel: {type: integer}
@@ -623,8 +624,8 @@ components:
           type: object
           required: [our_opinion, their_opinion, atWar, truceTurns, militaryAccessTurns, nonAggressionPactTurns, defensivePactTurns, guaranteeTurns, diplomaticRelationsSuspended, diplomaticRelationsSuspendedTurns, improvingRelationsWith, improvingRelationsWithTurns, improvingRelationsFrom, improvingRelationsFromTurns, isAllied]
           properties:
-            our_opinion: {type: integer}
-            their_opinion: {type: integer}
+            our_opinion: {type: number}
+            their_opinion: {type: number}
             atWar: {type: boolean}
             truceTurns: {type: integer}
             militaryAccessTurns: {type: integer}
@@ -662,16 +663,16 @@ components:
             gold: {type: integer}
             movePoints: {type: integer}
             diplomacyPoints: {type: integer}
-            technologyLevel: {type: integer}
-            stability: {type: integer}
+            technologyLevel: {type: number}
+            stability: {type: number}
             happiness: {type: integer}
             population: {type: integer}
             economy: {type: integer}
             provinceCount: {type: integer}
             unitCount: {type: integer}
-            income: {type: integer}
-            expenses: {type: integer}
-            warWeariness: {type: integer}
+            income: {type: number}
+            expenses: {type: number}
+            warWeariness: {type: number}
             atWar: {type: boolean}
     BudgetSpendingResponse:
       type: object
@@ -683,11 +684,11 @@ components:
           required: [civilizationId, goods, research, investments, taxes, military, budget]
           properties:
             civilizationId: {$ref: '#/components/schemas/CivilizationId'}
-            goods: {type: number, minimum: 0, maximum: 100}
-            research: {type: number, minimum: 0, maximum: 100}
-            investments: {type: number, minimum: 0, maximum: 100}
-            taxes: {type: number, minimum: 0, maximum: 100}
-            military: {type: integer, minimum: 0, maximum: 100}
+            goods: {type: number, minimum: 0}
+            research: {type: number, minimum: 0}
+            investments: {type: number, minimum: 0}
+            taxes: {type: number, minimum: 0}
+            military: {type: integer, minimum: 0}
             budget: {type: integer}
     BudgetSpendingInfoResponse:
       type: object
@@ -705,11 +706,11 @@ components:
               type: object
               required: [goods, research, investments, taxes, military]
               properties:
-                goods: {type: number, minimum: 0, maximum: 100, description: Current goods spending percentage}
-                research: {type: number, minimum: 0, maximum: 100, description: Current research spending percentage}
-                investments: {type: number, minimum: 0, maximum: 100, description: Current investments spending percentage}
-                taxes: {type: number, minimum: 0, maximum: 100, description: Current taxation level percentage}
-                military: {type: integer, minimum: 0, maximum: 100, description: Current military spending percentage}
+                goods: {type: number, minimum: 0, description: Current goods spending percentage}
+                research: {type: number, minimum: 0, description: Current research spending percentage}
+                investments: {type: number, minimum: 0, description: Current investments spending percentage}
+                taxes: {type: number, minimum: 0, description: Current taxation level percentage}
+                military: {type: integer, minimum: 0, description: Current military spending percentage}
             thresholds:
               type: object
               required: [min_goods, min_investments, max_taxes]
@@ -759,7 +760,7 @@ components:
           properties:
             civilizationId: {$ref: '#/components/schemas/CivilizationId'}
             name: {type: string}
-            tagId: {type: integer}
+            tagId: {type: string}
             capitalProvinceId: {$ref: '#/components/schemas/ProvinceId'}
             ideologyId: {type: integer}
             religionId: {type: integer}
@@ -842,7 +843,7 @@ components:
               type: object
               required: [averageDevelopment, averageDevelopmentFloat, developmentPercentageOfTech]
               properties:
-                averageDevelopment: {type: integer}
+                averageDevelopment: {type: string}
                 averageDevelopmentFloat: {type: number}
                 developmentPercentageOfTech: {type: integer}
             inflationInfo:
@@ -921,8 +922,8 @@ components:
           properties:
             neighbors:
               type: array
-              items: {type: object, required: [id, name, provinceCount], properties: {id: {$ref: '#/components/schemas/CivilizationId'}, name: {type: string}, provinceCount: {type: integer}}}
-            neighborCount: {type: integer}
+              items: {type: object, required: [id, name, provinceCount], properties: {id: {$ref: '#/components/schemas/CivilizationId'}, name: {type: string}, provinceCount: {type: integer, minimum: 1}}}
+            neighborCount: {type: integer, minimum: 0}
     ProvinceInformationResponse:
       type: object
       required: [success, result]
@@ -938,21 +939,22 @@ components:
             isCoastal: {type: boolean}
             population: {type: integer}
             economy: {type: integer}
-            developmentLevel: {type: integer}
+            developmentLevel: {type: number}
             civilizationId: {$ref: '#/components/schemas/CivilizationId'}
             buildings:
               type: object
               additionalProperties: false
+              required: [port, farm, workshop, market, library, armoury, supply, fort, tower]
               properties:
-                port: {type: integer, minimum: 1}
-                farm: {type: integer, minimum: 1}
-                workshop: {type: integer, minimum: 1}
-                market: {type: integer, minimum: 1}
-                library: {type: integer, minimum: 1}
-                armoury: {type: integer, minimum: 1}
-                supply: {type: integer, minimum: 1}
-                fort: {type: integer, minimum: 1}
-                watchTower: {type: integer, minimum: 1}
+                port: {type: integer, minimum: 0}
+                farm: {type: integer, minimum: 0}
+                workshop: {type: integer, minimum: 0}
+                market: {type: integer, minimum: 0}
+                library: {type: integer, minimum: 0}
+                armoury: {type: integer, minimum: 0}
+                supply: {type: integer, minimum: 0}
+                fort: {type: integer, minimum: 0}
+                tower: {type: integer, minimum: 0}
     CurrentEventResponse:
       type: object
       required: [success, result]
@@ -960,18 +962,18 @@ components:
         success: {type: boolean, const: true}
         result:
           type: object
-          required: [armies, totalAttackingTroops, defenderCivID]
+          required: [armies, totalAttackingTroops, defenderCivId]
           properties:
             armies:
               type: array
               items:
                 type: object
-                required: [attackerCivID, fromProvinceID, toProvinceID, troops]
+                required: [attackerCivId, fromProvinceId, toProvinceId, troops, isPlayer]
                 properties:
-                  attackerCivID: {$ref: '#/components/schemas/CivilizationId'}
-                  fromProvinceID: {$ref: '#/components/schemas/ProvinceId'}
-                  toProvinceID: {$ref: '#/components/schemas/ProvinceId'}
+                  attackerCivId: {$ref: '#/components/schemas/CivilizationId'}
+                  fromProvinceId: {$ref: '#/components/schemas/ProvinceId'}
+                  toProvinceId: {$ref: '#/components/schemas/ProvinceId'}
                   troops: {type: integer, minimum: 0}
                   isPlayer: {type: boolean}
             totalAttackingTroops: {type: integer, minimum: 0}
-            defenderCivID: {$ref: '#/components/schemas/CivilizationId'}
+            defenderCivId: {$ref: '#/components/schemas/CivilizationId'}

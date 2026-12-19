@@ -53,33 +53,15 @@ public final class ProvinceInformationHandler extends GameRequestHandler impleme
         information.put("civilizationId", province.getCivId());
 
         ObjectNode buildings = JsonNodeFactory.instance.objectNode();
-
-        int portLevel = province.getLvlOfPort();
-        if (portLevel > 0) buildings.put("port", portLevel);
-
-        int farmLevel = province.getLvlOfFarm();
-        if (farmLevel > 0) buildings.put("farm", farmLevel);
-
-        int workshopLevel = province.getLvlOfWorkshop();
-        if (workshopLevel > 0) buildings.put("workshop", workshopLevel);
-
-        int marketLevel = province.getLvlOfMarket();
-        if (marketLevel > 0) buildings.put("market", marketLevel);
-
-        int libraryLevel = province.getLvlOfLibrary();
-        if (libraryLevel > 0) buildings.put("library", libraryLevel);
-
-        int armouryLevel = province.getLvlOfArmoury();
-        if (armouryLevel > 0) buildings.put("armoury", armouryLevel);
-
-        int supplyLevel = province.getLvlOfSupply();
-        if (supplyLevel > 0) buildings.put("supply", supplyLevel);
-
-        int fortLevel = province.getLvlOfFort();
-        if (fortLevel > 0) buildings.put("fort", fortLevel);
-
-        int watchTowerLevel = province.getLvlOfWatchTower();
-        if (watchTowerLevel > 0) buildings.put("watchTower", watchTowerLevel);
+        buildings.put("port", province.getLvlOfPort());
+        buildings.put("farm", province.getLvlOfFarm());
+        buildings.put("workshop", province.getLvlOfWorkshop());
+        buildings.put("market", province.getLvlOfMarket());
+        buildings.put("library", province.getLvlOfLibrary());
+        buildings.put("armoury", province.getLvlOfArmoury());
+        buildings.put("supply", province.getLvlOfSupply());
+        buildings.put("fort", province.getLvlOfFort());
+        buildings.put("tower", province.getLvlOfWatchTower());
 
         information.set("buildings", buildings);
 

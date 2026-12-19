@@ -72,6 +72,7 @@ public final class BudgetSpendingHandler extends GameRequestHandler implements M
         CFG.menus.updateInGameTopAll(civilizationId);
 
         ObjectNode result = JsonNodeFactory.instance.objectNode();
+        result.put("civilizationId", civilizationId);
         result.put("goods", civilization.getSpendingGoodsB() * 100.0f);
         result.put("research", civilization.getSpendingResearchB() * 100.0f);
         result.put("investments", civilization.getSpendingInvestmentsB() * 100.0f);

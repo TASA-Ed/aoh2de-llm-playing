@@ -33,6 +33,10 @@ public final class NationInformationHandler extends GameRequestHandler implement
 
         if (civId == null) civId = CFG.core.getPlayer(CFG.PLAYER_TURN_ID).getCivId();
 
+        if (civId <= 0 || civId >= CFG.core.getCivsSize()) {
+            return HttpResponses.error("INVALID_CIVILIZATION_ID", "Civilization ID is out of range.");
+        }
+
         Civilization civ = CFG.core.getCiv(civId);
         ObjectNode information = JsonNodeFactory.instance.objectNode();
         information.put("civilizationId", civ.getCivId());

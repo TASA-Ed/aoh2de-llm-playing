@@ -35,6 +35,10 @@ public final class ProvinceListHandler extends GameRequestHandler implements Mcp
 
         if (civId == null) civId = CFG.core.getPlayer(CFG.PLAYER_TURN_ID).getCivId();
 
+        if (civId <= 0 || civId >= CFG.core.getCivsSize()) {
+            return HttpResponses.error("INVALID_CIVILIZATION_ID", "Civilization ID is out of range.");
+        }
+
         Civilization civ = CFG.core.getCiv(civId);
         ArrayNode provinces = JsonNodeFactory.instance.arrayNode();
         for (int i = 0; i < civ.getNumOfProvs(); i++) {

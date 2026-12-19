@@ -40,6 +40,12 @@ public final class ChangeRelationHandler extends GameRequestHandler implements M
         }
 
         int playerId = CFG.core.getPlayer(CFG.PLAYER_TURN_ID).getCivId();
+        if (civId <= 0
+                || civId >= CFG.core.getCivsSize()
+                || civId == playerId
+                || CFG.core.getCiv(civId).getNumOfProvs() <= 0) {
+            return HttpResponses.error("INVALID_CIVILIZATION_ID", "Target must be another living civilization.");
+        }
         Civilization player = CFG.core.getCiv(playerId);
 
         switch (type) {

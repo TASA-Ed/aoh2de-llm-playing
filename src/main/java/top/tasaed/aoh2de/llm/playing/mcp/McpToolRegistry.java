@@ -51,6 +51,7 @@ public final class McpToolRegistry {
                     boolean readOnly = definition.toolKind() == ToolKind.READ_ONLY;
                     McpSchema.Tool tool = McpSchema.Tool.builder(definition.name(), definition.inputSchema())
                             .description(definition.description())
+                            .outputSchema(definition.outputSchema())
                             .annotations(McpSchema.ToolAnnotations.builder()
                                     .readOnlyHint(readOnly)
                                     .destructiveHint(!readOnly)

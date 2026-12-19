@@ -30,7 +30,10 @@ public final class DiplomacyStatsHandler extends GameRequestHandler implements M
         }
 
         if (civId == null) {
-            return HttpResponses.error("MISSING_PARAMETER", "civilizationId are required.");
+            return HttpResponses.error("MISSING_PARAMETER", "civilizationId is required.");
+        }
+        if (civId <= 0 || civId >= CFG.core.getCivsSize()) {
+            return HttpResponses.error("INVALID_CIVILIZATION_ID", "Civilization ID is out of range.");
         }
         int playerId = CFG.core.getPlayer(CFG.PLAYER_TURN_ID).getCivId();
 

@@ -32,11 +32,14 @@ public final class DeclareWarHandler extends GameRequestHandler implements McpTo
             return HttpResponses.error("MISSING_PARAMETER", "civilizationId is required.");
         }
 
-        if (CFG.core.getCiv(civId).getNumOfProvs() <= 0) {
-            return HttpResponses.error("INVALID_CIVILIZATION_ID", "Civilization does not exist or has perished.");
-        }
-
         int playerId = CFG.core.getPlayer(CFG.PLAYER_TURN_ID).getCivId();
+
+        if (civId <= 0
+                || civId >= CFG.core.getCivsSize()
+                || civId == playerId
+                || CFG.core.getCiv(civId).getNumOfProvs() <= 0) {
+            return HttpResponses.error("INVALID_CIVILIZATION_ID", "Target must be another living civilization.");
+        }
 
         if (CFG.core.getCivsAtWar(playerId, civId)) {
             return HttpResponses.error("ALREADY_AT_WAR", "Already at war with this civilization, cannot declare war.");

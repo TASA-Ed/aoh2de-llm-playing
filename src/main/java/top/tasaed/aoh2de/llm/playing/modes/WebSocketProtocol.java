@@ -4,13 +4,11 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.cfg.JsonNodeFeature;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 final class WebSocketProtocol {
-    private static final JsonMapper MAPPER =
-            JsonMapper.builder().disable(JsonNodeFeature.WRITE_NULL_PROPERTIES).build();
+    private static final JsonMapper MAPPER = new JsonMapper();
 
     private WebSocketProtocol() {}
 

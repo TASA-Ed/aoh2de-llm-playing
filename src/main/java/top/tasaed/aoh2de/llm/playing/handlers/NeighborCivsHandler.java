@@ -34,6 +34,10 @@ public final class NeighborCivsHandler extends GameRequestHandler implements Mcp
 
         if (civId == null) civId = CFG.core.getPlayer(CFG.PLAYER_TURN_ID).getCivId();
 
+        if (civId <= 0 || civId >= CFG.core.getCivsSize()) {
+            return HttpResponses.error("INVALID_CIVILIZATION_ID", "Civilization ID is out of range.");
+        }
+
         Civilization player = CFG.core.getCiv(civId);
 
         player.civNeighbors.buildNeighbors(player.getCivId());

@@ -53,7 +53,7 @@ public final class CurrentEventHandler extends GameRequestHandler implements Mcp
         result.set("armies", armies);
         result.put("totalAttackingTroops", totalTroops);
         result.put(
-                "defenderCivID",
+                "defenderCivId",
                 CFG.core.getProv(currentMove.getMoveUnits(0).getToProvID()).getCivId());
 
         return HttpResponses.success(result);
